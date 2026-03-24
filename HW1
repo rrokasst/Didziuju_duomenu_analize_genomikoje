@@ -1,0 +1,767 @@
+mkdir HW1
+mkdir ~/HW1/raw_data
+mkdir ~/HW1/refrences
+
+
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/089/SRR11647689/SRR11647689_1.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/089/SRR11647689/SRR11647689_2.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/091/SRR11647691/SRR11647691_1.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/091/SRR11647691/SRR11647691_2.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/093/SRR11647693/SRR11647693_1.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/093/SRR11647693/SRR11647693_2.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/099/SRR11647699/SRR11647699_1.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/099/SRR11647699/SRR11647699_2.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/001/SRR11647701/SRR11647701_1.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/001/SRR11647701/SRR11647701_2.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/003/SRR11647703/SRR11647703_1.fastq.gz
+wget -P HW1/raw_data ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR116/003/SRR11647703/SRR11647703_2.fastq.gz
+wget -P HW1/refrences https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_49/GRCh38.primary_assembly.genome.fa.gz
+wget -P HW1/refrences https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_49/gencode.v49.primary_assembly.annotation.gtf.gz
+wget -P HW1/refrences https://sourceforge.net/projects/rseqc/files/BED/Human_Homo_sapiens/hg38_GENCODE_V47.bed.gz
+
+mkdir ~/HW1/qc
+mkdir ~/HW1/qc/FastQC
+mkdir ~/HW1/raw_data/trimgalore
+
+fastqc --outdir ~/HW1/qc/FastQC ~/HW1/raw_data/*.fastq.gz
+
+trim_galore -j 6 --output_dir ~/HW1/raw_data/trimgalore --paired ~/HW1/raw_data/SRR11647689_1.fastq.gz ~/HW1/raw_data/SRR11647689_2.fastq.gz
+trim_galore -j 6 --output_dir ~/HW1/raw_data/trimgalore --paired ~/HW1/raw_data/SRR11647691_1.fastq.gz ~/HW1/raw_data/SRR11647691_2.fastq.gz
+trim_galore -j 6 --output_dir ~/HW1/raw_data/trimgalore --paired ~/HW1/raw_data/SRR11647693_1.fastq.gz ~/HW1/raw_data/SRR11647693_2.fastq.gz
+trim_galore -j 6 --output_dir ~/HW1/raw_data/trimgalore --paired ~/HW1/raw_data/SRR11647699_1.fastq.gz ~/HW1/raw_data/SRR11647699_2.fastq.gz
+trim_galore -j 6 --output_dir ~/HW1/raw_data/trimgalore --paired ~/HW1/raw_data/SRR11647701_1.fastq.gz ~/HW1/raw_data/SRR11647701_2.fastq.gz
+trim_galore -j 6 --output_dir ~/HW1/raw_data/trimgalore --paired ~/HW1/raw_data/SRR11647703_1.fastq.gz ~/HW1/raw_data/SRR11647703_2.fastq.gz
+
+mkdir ~/HW1/raw_data/trimgalore/FastQC_trim
+
+fastqc --outdir ~/HW1/raw_data/trimgalore/FastQC_trim ~/HW1/raw_data/trimgalore/*.fastq.gz
+
+gunzip ~/HW1/refrences/GRCh38.primary_assembly.genome.fa.gz
+mkdir ~/HW1/refrences/indexes
+hisat2-build -p 6 ~/HW1/refrences/GRCh38.primary_assembly.genome.fa ~/HW1/refrences/indexes/indexed
+
+hisat2 -p 6  -x ~/HW1/refrences/indexes/indexed -1 ~/HW1/raw_data/trimgalore/SRR11647689_1_val_1.fq.gz -2 ~/HW1/raw_data/trimgalore/SRR11647689_2_val_2.fq.gz -S ~/HW1/raw_data/SAM/SRR11647689.sam
+hisat2 -p 6  -x ~/HW1/refrences/indexes/indexed -1 ~/HW1/raw_data/trimgalore/SRR11647691_1_val_1.fq.gz -2 ~/HW1/raw_data/trimgalore/SRR11647691_2_val_2.fq.gz -S ~/HW1/raw_data/SAM/SRR11647691.sam
+hisat2 -p 6  -x ~/HW1/refrences/indexes/indexed -1 ~/HW1/raw_data/trimgalore/SRR11647693_1_val_1.fq.gz -2 ~/HW1/raw_data/trimgalore/SRR11647693_2_val_2.fq.gz -S ~/HW1/raw_data/SAM/SRR11647693.sam
+hisat2 -p 6  -x ~/HW1/refrences/indexes/indexed -1 ~/HW1/raw_data/trimgalore/SRR11647699_1_val_1.fq.gz -2 ~/HW1/raw_data/trimgalore/SRR11647699_2_val_2.fq.gz -S ~/HW1/raw_data/SAM/SRR11647699.sam
+hisat2 -p 6  -x ~/HW1/refrences/indexes/indexed -1 ~/HW1/raw_data/trimgalore/SRR11647701_1_val_1.fq.gz -2 ~/HW1/raw_data/trimgalore/SRR11647701_2_val_2.fq.gz -S ~/HW1/raw_data/SAM/SRR11647701.sam
+hisat2 -p 6  -x ~/HW1/refrences/indexes/indexed -1 ~/HW1/raw_data/trimgalore/SRR11647703_1_val_1.fq.gz -2 ~/HW1/raw_data/trimgalore/SRR11647703_2_val_2.fq.gz -S ~/HW1/raw_data/SAM/SRR11647703.sam
+
+samtools view -b -o ~/HW1/raw_data/BAM/SRR11647689.bam ~/HW1/raw_data/SAM/SRR11647689.sam
+samtools view -b -o ~/HW1/raw_data/BAM/SRR11647691.bam ~/HW1/raw_data/SAM/SRR11647691.sam
+samtools view -b -o ~/HW1/raw_data/BAM/SRR11647693.bam ~/HW1/raw_data/SAM/SRR11647693.sam
+samtools view -b -o ~/HW1/raw_data/BAM/SRR11647699.bam ~/HW1/raw_data/SAM/SRR11647699.sam
+samtools view -b -o ~/HW1/raw_data/BAM/SRR11647701.bam ~/HW1/raw_data/SAM/SRR11647701.sam
+samtools view -b -o ~/HW1/raw_data/BAM/SRR11647703.bam ~/HW1/raw_data/SAM/SRR11647703.sam
+
+samtools coverage ~/HW1/raw_data/BAM/SRR11647689.bam
+samtools coverage ~/HW1/raw_data/BAM/SRR11647691.bam 
+samtools coverage ~/HW1/raw_data/BAM/SRR11647693.bam 
+samtools coverage ~/HW1/raw_data/BAM/SRR11647699.bam 
+samtools coverage ~/HW1/raw_data/BAM/SRR11647701.bam 
+samtools coverage ~/HW1/raw_data/BAM/SRR11647703.bam 
+
+samtools sort ~/HW1/raw_data/BAM/SRR11647689.bam -o ~/HW1/raw_data/SORTED_BAM/SRR11647689.sorted.bam
+samtools sort ~/HW1/raw_data/BAM/SRR11647691.bam -o ~/HW1/raw_data/SORTED_BAM/SRR11647691.sorted.bam 
+samtools sort ~/HW1/raw_data/BAM/SRR11647693.bam -o ~/HW1/raw_data/SORTED_BAM/SRR11647693.sorted.bam 
+samtools sort ~/HW1/raw_data/BAM/SRR11647699.bam -o ~/HW1/raw_data/SORTED_BAM/SRR11647699.sorted.bam 
+samtools sort ~/HW1/raw_data/BAM/SRR11647701.bam -o ~/HW1/raw_data/SORTED_BAM/SRR11647701.sorted.bam 
+samtools sort ~/HW1/raw_data/BAM/SRR11647703.bam -o ~/HW1/raw_data/SORTED_BAM/SRR11647703.sorted.bam 
+
+samtools index ~/HW1/raw_data/SORTED_BAM/SRR11647689.sorted.bam
+samtools index ~/HW1/raw_data/SORTED_BAM/SRR11647691.sorted.bam
+samtools index ~/HW1/raw_data/SORTED_BAM/SRR11647693.sorted.bam
+samtools index ~/HW1/raw_data/SORTED_BAM/SRR11647699.sorted.bam
+samtools index ~/HW1/raw_data/SORTED_BAM/SRR11647701.sorted.bam
+samtools index ~/HW1/raw_data/SORTED_BAM/SRR11647703.sorted.bam
+
+mkdir ~/HW1/raw_data/BAM/markdup
+
+samtools collate -@ 6 -O -u ~/HW1/raw_data/BAM/SRR11647689.bam | 
+samtools fixmate -@ 6 -m -u - - | 
+samtools sort -@ 6 -u -T ~/HW1/raw_data/BAM/markdup/SRR11647689_tmp - | 
+samtools markdup -@ 6 - ~/HW1/raw_data/BAM/markdup/SRR11647689_markdup.bam 
+samtools view -c -f 1024 ~/HW1/raw_data/BAM/markdup/SRR11647689_markdup.bam
+
+samtools collate -@ 6 -O -u ~/HW1/raw_data/BAM/SRR11647691.bam | 
+samtools fixmate -@ 6 -m -u - - | 
+samtools sort -@ 6 -u -T ~/HW1/raw_data/BAM/markdup/SRR11647691_tmp - | 
+samtools markdup -@ 6 - ~/HW1/raw_data/BAM/markdup/SRR11647691_markdup.bam 
+samtools view -c -f 1024 ~/HW1/raw_data/BAM/markdup/SRR11647691_markdup.bam
+
+samtools collate -@ 6 -O -u ~/HW1/raw_data/BAM/SRR11647693.bam | 
+samtools fixmate -@ 6 -m -u - - | 
+samtools sort -@ 6 -u -T ~/HW1/raw_data/BAM/markdup/SRR11647693_tmp - | 
+samtools markdup -@ 6 - ~/HW1/raw_data/BAM/markdup/SRR11647693_markdup.bam 
+samtools view -c -f 1024 ~/HW1/raw_data/BAM/markdup/SRR11647693_markdup.bam
+
+samtools collate -@ 6 -O -u ~/HW1/raw_data/BAM/SRR11647699.bam | 
+samtools fixmate -@ 6 -m -u - - | 
+samtools sort -@ 6 -u -T ~/HW1/raw_data/BAM/markdup/SRR11647699_tmp - | 
+samtools markdup -@ 6 - ~/HW1/raw_data/BAM/markdup/SRR11647699_markdup.bam 
+samtools view -c -f 1024 ~/HW1/raw_data/BAM/markdup/SRR11647699_markdup.bam
+
+samtools collate -@ 6 -O -u ~/HW1/raw_data/BAM/SRR11647701.bam | 
+samtools fixmate -@ 6 -m -u - - | 
+samtools sort -@ 6 -u -T ~/HW1/raw_data/BAM/markdup/SRR11647701_tmp - | 
+samtools markdup -@ 6 - ~/HW1/raw_data/BAM/markdup/SRR11647701_markdup.bam 
+samtools view -c -f 1024 ~/HW1/raw_data/BAM/markdup/SRR11647701_markdup.bam
+
+samtools collate -@ 6 -O -u ~/HW1/raw_data/BAM/SRR11647703.bam | 
+samtools fixmate -@ 6 -m -u - - | 
+samtools sort -@ 6 -u -T ~/HW1/raw_data/BAM/markdup/SRR11647703_tmp - | 
+samtools markdup -@ 6 - ~/HW1/raw_data/BAM/markdup/SRR11647703_markdup.bam 
+samtools view -c -f 1024 ~/HW1/raw_data/BAM/markdup/SRR11647703_markdup.bam
+
+
+samtools flagstat ~/HW1/raw_data/BAM/markdup/SRR11647689_markdup.bam 
+samtools flagstat ~/HW1/raw_data/BAM/markdup/SRR11647691_markdup.bam  
+samtools flagstat ~/HW1/raw_data/BAM/markdup/SRR11647693_markdup.bam  
+samtools flagstat ~/HW1/raw_data/BAM/markdup/SRR11647699_markdup.bam  
+samtools flagstat ~/HW1/raw_data/BAM/markdup/SRR11647701_markdup.bam  
+samtools flagstat ~/HW1/raw_data/BAM/markdup/SRR11647703_markdup.bam 
+
+mkdir ~/HW1/qc/mapping_rate
+
+cat > ~/HW1/qc/mapping_rate/mapping_rates.tsv << 'EOF'
+Sample	MappingRate
+SRR11647689	96.84
+SRR11647691	96.72
+SRR11647693	96.96
+SRR11647699	97.04
+SRR11647701	97.28
+SRR11647703	96.99
+EOF
+
+cat > ~/HW1/qc/mapping_rate/plot_mapping_rate.py << 'EOF'
+import pandas as pd
+import matplotlib.pyplot as plt
+from pathlib import Path
+
+base = Path.home() / "HW1" / "qc" / "mapping_rate"
+df = pd.read_csv(base / "mapping_rates.tsv", sep="\t")
+
+plt.figure(figsize=(8,5))
+plt.bar(df["Sample"], df["MappingRate"])
+plt.ylabel("Mapping rate (%)")
+plt.xlabel("Sample")
+plt.title("HISAT2 mapping rate by sample")
+plt.ylim(0, 100)
+plt.xticks(rotation=45, ha="right")
+plt.tight_layout()
+plt.savefig(base / "mapping_rate_plot.png", dpi=300)
+plt.show()
+EOF
+
+python ~/HW1/qc/mapping_rate/plot_mapping_rate.py
+
+gunzip ~/HW1/refrences/hg38_GENCODE_V47.bed.gz
+
+mkdir ~/HW1/qc/geneBody_coverage
+
+geneBody_coverage.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/SORTED.BAM/SRR11647689.sorted.bam, ~/HW1/raw_data/SORTED.BAM/SRR11647691.sorted.bam, ~/HW1/raw_data/SORTED.BAM/SRR11647693.sorted.bam, ~/HW1/raw_data/SORTED.BAM/SRR11647699.sorted.bam, ~/HW1/raw_data/SORTED_BAM/SRR11647701.sorted.bam, ~/HW1/raw_data/SORTED_BAM/SRR11647703.sorted.bam -o ~/HW1/qc/geneBody_coverage/all_samples_final2_bodycov
+
+mkdir ~/HW1/qc/inner_distance
+
+inner_distance.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647689.bam -o ~/HW1/qc/inner_distance/SRR11647689
+inner_distance.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647691.bam -o ~/HW1/qc/inner_distance/SRR11647691
+inner_distance.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647693.bam -o ~/HW1/qc/inner_distance/SRR11647693
+inner_distance.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647699.bam -o ~/HW1/qc/inner_distance/SRR11647699
+inner_distance.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647701.bam -o ~/HW1/qc/inner_distance/SRR11647701
+inner_distance.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647703.bam -o ~/HW1/qc/inner_distance/SRR11647703
+
+multiqc ~/HW1/qc/inner_distance
+
+mkdir ~/HW1/qc/clipping_profile
+
+clipping_profile.py -i ~/HW1/raw_data/BAM/SRR11647689.bam -s PE -o ~/HW1/qc/clipping_profile/SRR11647689
+clipping_profile.py -i ~/HW1/raw_data/BAM/SRR11647691.bam -s PE -o ~/HW1/qc/clipping_profile/SRR11647691
+clipping_profile.py -i ~/HW1/raw_data/BAM/SRR11647693.bam -s PE -o ~/HW1/qc/clipping_profile/SRR11647693
+clipping_profile.py -i ~/HW1/raw_data/BAM/SRR11647699.bam -s PE -o ~/HW1/qc/clipping_profile/SRR11647699
+clipping_profile.py -i ~/HW1/raw_data/BAM/SRR11647701.bam -s PE -o ~/HW1/qc/clipping_profile/SRR11647701
+clipping_profile.py -i ~/HW1/raw_data/BAM/SRR11647703.bam -s PE -o ~/HW1/qc/clipping_profile/SRR11647703
+
+multiqc ~/HW1/qc/clipping_profile
+
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed.gz -i ~/HW1/raw_data/BAM/SRR11647689.bam
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed.gz -i ~/HW1/raw_data/BAM/SRR11647691.bam
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed.gz -i ~/HW1/raw_data/BAM/SRR11647693.bam
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed.gz -i ~/HW1/raw_data/BAM/SRR11647699.bam
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed.gz -i ~/HW1/raw_data/BAM/SRR11647701.bam
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed.gz -i ~/HW1/raw_data/BAM/SRR11647703.bam
+
+cat > ~/HW1/qc/clipping_profile/plot_clipping_profile_all.R << 'EOF'
+library(ggplot2)
+
+indir <- path.expand("~/HW1/qc/clipping_profile")
+files <- list.files(indir, pattern = "\\.clipping_profile\\.xls$", full.names = TRUE)
+
+parse_clip_file <- function(f) {
+  lines <- readLines(f, warn = FALSE)
+  sample <- sub("\\.clipping_profile\\.xls$", "", basename(f))
+  
+  current_read <- "Read-1"
+  out <- list()
+  
+  for (ln in lines) {
+    ln_trim <- trimws(ln)
+    
+    if (ln_trim == "") next
+    
+    # detect read section labels if present
+    if (grepl("read[-_ ]?1|R1", ln_trim, ignore.case = TRUE)) {
+      current_read <- "Read-1"
+      next
+    }
+    if (grepl("read[-_ ]?2|R2", ln_trim, ignore.case = TRUE)) {
+      current_read <- "Read-2"
+      next
+    }
+    
+    # skip comments / headers
+    if (grepl("^[A-Za-z#]", ln_trim)) next
+    
+    parts <- strsplit(ln_trim, "[[:space:]]+")[[1]]
+    if (length(parts) < 3) next
+    
+    nums <- suppressWarnings(as.numeric(parts[1:3]))
+    if (any(is.na(nums))) next
+    
+    out[[length(out) + 1]] <- data.frame(
+      sample = sample,
+      read = current_read,
+      position = nums[1],
+      clipped = nums[2],
+      nonclipped = nums[3],
+      stringsAsFactors = FALSE
+    )
+  }
+  
+  do.call(rbind, out)
+}
+
+df_list <- lapply(files, parse_clip_file)
+df <- do.call(rbind, df_list)
+
+df$total <- df$clipped + df$nonclipped
+df$nonclipped_pct <- ifelse(df$total > 0, 100 * df$nonclipped / df$total, NA)
+
+p <- ggplot(df, aes(x = position, y = nonclipped_pct, color = sample)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1) +
+  facet_wrap(~ read, ncol = 1) +
+  labs(
+    title = "Clipping profile",
+    x = "Position of read",
+    y = "Non-clipped %",
+    color = NULL
+  ) +
+  coord_cartesian(ylim = c(90, 100)) +
+  theme_bw(base_size = 14) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    legend.position = "right"
+  )
+
+ggsave(
+  file.path(indir, "all_samples_clipping_profile.png"),
+  plot = p,
+  width = 10,
+  height = 10,
+  dpi = 300
+)
+EOF
+
+Rscript ~/HW1/qc/clipping_profile/plot_clipping_profile_all.R
+
+mkdir ~/HW1/qc/junction_annotation
+
+junction_annotation.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647689.bam -o ~/HW1/qc/junction_annotation/SRR11647689
+junction_annotation.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647691.bam -o ~/HW1/qc/junction_annotation/SRR11647691
+junction_annotation.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647693.bam -o ~/HW1/qc/junction_annotation/SRR11647693
+junction_annotation.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647699.bam -o ~/HW1/qc/junction_annotation/SRR11647699
+junction_annotation.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647701.bam -o ~/HW1/qc/junction_annotation/SRR11647701
+junction_annotation.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647703.bam -o ~/HW1/qc/junction_annotation/SRR11647703
+
+cat > ~/HW1/qc/junction_annotation/combine_splice_junction_pies.R << 'EOF'
+library(pdftools)
+library(png)
+library(grid)
+
+indir <- path.expand("~/HW1/qc/junction_annotation")
+
+files <- c(
+  "SRR11647689.splice_junction.pdf",
+  "SRR11647691.splice_junction.pdf",
+  "SRR11647693.splice_junction.pdf",
+  "SRR11647699.splice_junction.pdf",
+  "SRR11647701.splice_junction.pdf",
+  "SRR11647703.splice_junction.pdf"
+)
+
+png(file.path(indir, "all_samples_splice_junctions.png"),
+    width = 1800, height = 1200, res = 150)
+
+grid.newpage()
+pushViewport(viewport(layout = grid.layout(2, 3)))
+
+for (i in seq_along(files)) {
+
+  # convert PDF → PNG (first page only)
+  img_file <- pdf_convert(file.path(indir, files[i]), dpi = 150)[1]
+  img <- readPNG(img_file)
+
+  row <- ceiling(i / 3)
+  col <- ((i - 1) %% 3) + 1
+
+  pushViewport(viewport(layout.pos.row = row, layout.pos.col = col))
+  grid.raster(img)
+  grid.text(files[i], y = unit(0.98, "npc"), gp = gpar(fontsize = 10))
+  popViewport()
+}
+
+dev.off()
+EOF
+
+Rscript ~/HW1/qc/junction_annotation/combine_splice_junction_pies.R
+
+mkdir ~/HW1/qc/corrMatrix
+
+multiBamSummary bins --bamfiles ~/HW1/raw_data/SORTED_BAM/*.bam -o ~/HW1/qc/corrMatrix/out.npz 
+plotCorrelation -in ~/HW1/qc/corrMatrix/out.npz -c spearman -p heatmap -o ~/HW1/qc/corrMatrix/plot.png 
+
+mkdir ~/HW1/qc/PCA
+plotPCA -in ~/HW1/qc/corrMatrix/out.npz -o ~/HW1/qc/PCA/pca.png 
+
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647689.bam 
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647691.bam 
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647693.bam 
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647699.bam 
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647701.bam 
+infer_experiment.py -r ~/HW1/refrences/hg38_GENCODE_V47.bed -i ~/HW1/raw_data/BAM/SRR11647703.bam 
+
+mkdir  ~/HW1/raw_data/counts
+
+gunzip  ~/HW1/refrences/gencode.v49.primary_assembly.annotation.gtf.gz   
+
+featureCounts -T 8 \
+  -a ~/HW1/refrences/gencode.v49.primary_assembly.annotation.gtf \
+  -F GTF \
+  -t exon \
+  -g gene_id \
+  -s 0 \
+  -p \
+  --countReadPairs \
+  -C \
+  -B \
+  -o ~/HW1/raw_data/counts/counts_matrix_final.txt \
+  ~/HW1/raw_data/SORTED_BAM/*.sorted.bam
+
+library(ggplot2)
+library(tidyr)
+library(tibble)
+
+summary_file <- "~/HW1/raw_data/counts/counts_matrix_final.txt.summary"
+output_png <- "~/HW1/raw_data/counts/feature_assignment_rates_stacked_R.png"
+
+df <- read.table(summary_file, header = TRUE, sep = "\t", row.names = 1, check.names = FALSE)
+colnames(df) <- sub("\\.bam$", "", basename(colnames(df)))
+pct <- sweep(df, 2, colSums(df), "/") * 100
+
+pct_df <- as.data.frame(pct)
+pct_df <- rownames_to_column(pct_df, "Category")
+pct_long <- pivot_longer(pct_df, cols = -Category, names_to = "Sample", values_to = "Percent")
+
+p <- ggplot(pct_long, aes(x = Sample, y = Percent, fill = Category)) +
+  geom_bar(stat = "identity") +
+  labs(title = "featureCounts assignment rates",
+       x = "Sample",
+       y = "Percentage of alignments") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+ggsave(output_png, plot = p, width = 10, height = 6, dpi = 300)
+print(p)
+
+mkdir ~/HW1/raw_data/DESeq2
+
+library(DESeq2)
+
+fc <- read.delim(
+  "~/HW1/raw_data/counts/counts_matrix_final.txt",
+  comment.char = "#",
+  check.names = FALSE
+)
+count_mat <- fc[, 7:ncol(fc)]
+rownames(count_mat) <- fc$Geneid
+colnames(count_mat) <- basename(colnames(count_mat))
+colnames(count_mat) <- sub("\\.sorted\\.bam$", "", colnames(count_mat))
+print(colnames(count_mat))
+sample_info <- data.frame(
+  sample = c(
+    "SRR11647689",
+    "SRR11647691",
+    "SRR11647693",
+    "SRR11647699",
+    "SRR11647701",
+    "SRR11647703"
+  ),
+  condition = c(
+    "normal",
+    "normal",
+    "normal",
+    "tumor",
+    "tumor",
+    "tumor"
+  ),
+  pair = c(
+    "8",
+    "11",
+    "13",
+    "8",
+    "11",
+    "13"
+  ),
+  row.names = c(
+    "SRR11647689",
+    "SRR11647691",
+    "SRR11647693",
+    "SRR11647699",
+    "SRR11647701",
+    "SRR11647703"
+  )
+)
+count_mat <- count_mat[, rownames(sample_info)]
+sample_info$condition <- factor(sample_info$condition, levels = c("normal", "tumor"))
+sample_info$pair <- factor(sample_info$pair)
+dds <- DESeqDataSetFromMatrix(
+  countData = count_mat,
+  colData = sample_info,
+  design = ~ pair + condition
+)
+keep <- rowSums(counts(dds) >= 10) >= min(table(sample_info$condition))
+dds <- dds[keep, ]
+dds <- DESeq(dds)
+res <- results(
+  dds,
+  contrast = c("condition", "tumor", "normal"),
+  alpha = 0.05
+)
+res <- res[order(res$padj), ]
+res_df <- as.data.frame(res)
+res_df$gene <- rownames(res_df)
+write.csv(res_df, "~/HW1/raw_data/DESeq2/DESeq2_tumor_vs_normal_results.csv", row.names = FALSE)
+
+summary(res)
+head(res_df)
+
+deg_no_fc <- subset(res_df, !is.na(padj) & padj < 0.05)
+write.csv(
+  deg_no_fc,
+  "~/HW1/raw_data/DESeq2/DEG_no_fold_change_threshold.csv",
+  row.names = FALSE
+)
+deg_with_fc <- subset(
+  res_df,
+  !is.na(padj) & padj < 0.05 & abs(log2FoldChange) > 1
+)
+write.csv(
+  deg_with_fc,
+  "~/HW1/raw_data/DESeq2/DEG_with_fold_change_threshold.csv",
+  row.names = FALSE
+)
+
+nrow(deg_no_fc)
+nrow(deg_with_fc)
+
+gsea_list <- subset(res_df, !is.na(stat))
+gsea_list <- gsea_list[, c("gene", "stat")]
+gsea_list_ordered <- gsea_list[order(gsea_list$stat, decreasing = TRUE), ]
+write.table(
+  gsea_list,
+  file = "~/HW1/raw_data/DESeq2/GSEA_ranked_gene_list.rnk",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+
+vsd <- vst(dds, blind = FALSE)
+vst_mat <- assay(vsd)
+vst_df <- data.frame(
+  gene = rownames(vst_mat),
+  vst_mat,
+  check.names = FALSE
+)
+write.csv(vst_df, "~/HW1/raw_data/DESeq2/VST_normalized_counts.csv", row.names = FALSE)
+
+Table <- read.delim("~/HW1/raw_data/counts/counts_matrix_final.txt", comment.char = "#", check.names = FALSE)
+count_mat <- Table[, 7:ncol(Table)]
+rownames(count_mat) <- Table$Geneid
+colnames(count_mat) <- basename(colnames(count_mat))
+colnames(count_mat) <- sub("\\.sorted\\.bam$", "", colnames(count_mat))
+total_counts <- colSums(count_mat)
+detected_genes <- colSums(count_mat > 0)
+qc_table <- data.frame(
+  sample = colnames(count_mat),
+  total_assigned_counts = total_counts,
+  detected_genes = detected_genes
+)
+rownames(qc_table) <- NULL
+print(qc_table)
+write.csv(qc_table, "~/HW1/raw_data/DESeq2/sample_count_qc_summary.csv", row.names = FALSE)
+
+lowest_counts_sample <- names(which.min(total_counts))
+lowest_genes_sample <- names(which.min(detected_genes))
+lowest_counts_sample
+lowest_genes_sample
+
+qc_long <- data.frame(
+  sample = rep(qc_table$sample, 2),
+  metric = rep(c("Total assigned counts", "Detected genes"), each = nrow(qc_table)),
+  value = c(qc_table$total_assigned_counts, qc_table$detected_genes)
+)
+plot1 <- ggplot(qc_long, aes(x = sample, y = value, fill = sample)) +
+  geom_col() +
+  facet_wrap(~ metric, scales = "free_y", nrow = 1) +
+  labs(
+    x = "Sample",
+    y = "Value",
+    title = "Sample QC from featureCounts"
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+ggsave("~/HW1/raw_data/DESeq2/sample_qc_barplots_ggplot2.png", plot = plot1, width = 10, height = 5, dpi = 300)
+
+vsd <- vst(dds, blind = FALSE)
+vst_mat <- assay(vsd)
+cor_mat <- cor(vst_mat, method = "pearson")
+write.csv(cor_mat, "~/HW1/raw_data/DESeq2/sample_pearson_correlation_matrix.csv")
+
+cor_df <- as.data.frame(as.table(cor_mat))
+colnames(cor_df) <- c("Sample1", "Sample2", "Correlation")
+
+plot2 <- ggplot(cor_df, aes(x = Sample1, y = Sample2, fill = Correlation)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(Correlation, 2)), size = 4) +
+  scale_fill_gradient2(low = "navy", mid = "white", high = "firebrick", midpoint = 0.95) +
+  labs(
+    title = "Pearson correlation between samples",
+    x = "",
+    y = "",
+    fill = "Pearson\ncorrelation"
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    panel.grid = element_blank()
+  ) +
+  coord_fixed()
+
+ggsave("~/HW1/raw_data/DESeq2/pearson_correlation_plot.png", plot = plot2, width = 7, height = 6, dpi = 300)
+
+vsd <- vst(dds, blind = FALSE)
+pca_data <- plotPCA(vsd, intgroup = c("condition", "pair"), returnData = TRUE)
+percentVar <- round(100 * attr(pca_data, "percentVar"))
+
+plot3 <- ggplot(pca_data, aes(PC1, PC2, color = condition, label = name)) +
+  geom_point(size = 4) +
+  geom_text(vjust = -0.8) +
+  xlab(paste0("PC1: ", percentVar[1], "% variance")) +
+  ylab(paste0("PC2: ", percentVar[2], "% variance")) +
+  ggtitle("PCA of RNA-seq samples")
+
+  ggsave("~/HW1/raw_data/DESeq2/PCA_plot_labeled.png", plot = plot3, width = 7, height = 5, dpi = 300)
+
+raw_counts  <- counts(dds, normalized = FALSE)
+norm_counts <- counts(dds, normalized = TRUE)
+raw_log  <- log2(raw_counts + 1)
+norm_log <- log2(norm_counts + 1)
+raw_df <- data.frame(
+  sample = rep(colnames(raw_log), each = nrow(raw_log)),
+  value = as.vector(raw_log),
+  type = "Raw counts"
+)
+norm_df <- data.frame(
+  sample = rep(colnames(norm_log), each = nrow(norm_log)),
+  value = as.vector(norm_log),
+  type = "Normalized counts"
+)
+plot_df <- rbind(raw_df, norm_df)
+
+plot4 <- ggplot(plot_df, aes(x = sample, y = value, color = sample)) +
+  geom_boxplot(outlier.size = 0.2) +
+  facet_wrap(~ type, nrow = 1) +
+  labs(
+    title = "Raw vs normalized gene counts",
+    x = "Sample",
+    y = "log2(count + 1)"
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+  ggsave("~/HW1/raw_data/DESeq2/raw_vs_normalized_counts_boxplot3.png", plot = plot4, width = 10, height = 5, dpi = 300)
+
+res_df <- as.data.frame(res)
+res_df$gene <- rownames(res_df)
+res_df <- subset(res_df, !is.na(log2FoldChange) & !is.na(padj))
+res_df$group <- "Not significant"
+res_df$group[res_df$padj < 0.05 & res_df$log2FoldChange > 1]  <- "Up in tumor"
+res_df$group[res_df$padj < 0.05 & res_df$log2FoldChange < -1] <- "Up in normal"
+
+plot5 <- ggplot(res_df, aes(x = log2FoldChange, y = -log10(padj), color = group)) +
+  geom_point(alpha = 0.7, size = 2) +
+  geom_vline(xintercept = c(-1, 1), linetype = "dashed") +
+  geom_hline(yintercept = -log10(0.05), linetype = "dashed") +
+  labs(
+    title = "Volcano plot: tumor vs normal",
+    x = "log2 fold change",
+    y = "-log10 adjusted p-value",
+    color = "Group"
+  ) 
+
+  ggsave("~/HW1/raw_data/DESeq2/volcano_plot.png", plot = plot5, width = 7, height = 6, dpi = 300)
+
+
+res <- results(dds, contrast = c("condition", "tumor", "normal"))
+
+png("~/HW1/raw_data/DESeq2/MA_plot_tumor_vs_normal.png", width = 800, height = 600)
+plotMA(res, ylim = c(-8, 8), main = "MA plot: tumor vs normal")
+dev.off()
+
+plotMA(res, ylim = c(-8, 8), main = "MA plot: tumor vs normal")
+
+library(pheatmap)
+
+res <- results(dds, contrast = c("condition", "tumor", "normal"))
+res_df <- as.data.frame(res)
+res_df$gene <- rownames(res_df)
+res_sig <- subset(res_df, !is.na(padj) & padj < 0.05)
+res_sig <- res_sig[order(res_sig$padj), ]
+top_n <- 30
+top_genes <- head(res_sig$gene, top_n)
+vsd <- vst(dds, blind = FALSE)
+mat <- assay(vsd)[top_genes, ]
+mat <- mat - rowMeans(mat)
+annotation_col <- as.data.frame(colData(dds)[, c("condition", "pair")])
+pheatmap(
+  mat,
+  annotation_col = annotation_col,
+  cluster_rows = TRUE,
+  cluster_cols = TRUE,
+  show_rownames = TRUE,
+  fontsize_row = 8,
+  main = "Top 30 differentially expressed genes"
+)
+png("~/HW1/raw_data/DESeq2/heatmap_top30_DEGs.png", width = 900, height = 1000)
+pheatmap(
+  mat,
+  annotation_col = annotation_col,
+  cluster_rows = TRUE,
+  cluster_cols = TRUE,
+  show_rownames = TRUE,
+  fontsize_row = 8,
+  main = "Top 30 differentially expressed genes"
+)
+dev.off()
+
+res <- results(dds, contrast = c("condition", "tumor", "normal"))
+res_df <- as.data.frame(res)
+res_df$gene <- rownames(res_df)
+res_df <- subset(res_df, !is.na(pvalue) & !is.na(padj))
+n_raw_sig  <- sum(res_df$pvalue < 0.05)
+n_adj_sig  <- sum(res_df$padj < 0.05)
+cat("Genes with raw p-value < 0.05:", n_raw_sig, "\n")
+cat("Genes with adjusted p-value < 0.05:", n_adj_sig, "\n")
+plot6 <- ggplot(res_df, aes(x = pvalue, y = padj)) +
+  geom_point(alpha = 0.5, size = 1.2) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  labs(
+    title = "Raw p-values vs adjusted p-values",
+    x = "Raw p-value",
+    y = "Adjusted p-value"
+  )
+ggsave("~/HW1/raw_data/DESeq2/raw_vs_adjusted_pvalues_scatter.png", plot = plot6, width = 6, height = 5, dpi = 300)
+
+res <- results(dds, contrast = c("condition", "tumor", "normal"))
+res_df <- as.data.frame(res)
+res_df$gene <- rownames(res_df)
+
+res_sig <- subset(res_df, !is.na(padj) & padj < 0.05)
+
+top3_up <- res_sig[order(res_sig$log2FoldChange, decreasing = TRUE), ]
+top3_up <- head(top3_up, 3)
+top3_down <- res_sig[order(res_sig$log2FoldChange, decreasing = FALSE), ]
+top3_down <- head(top3_down, 3)
+top3_up[, c("gene", "log2FoldChange", "padj")]
+top3_down[, c("gene", "log2FoldChange", "padj")]
+
+library(gprofiler2)
+
+res <- results(dds, contrast = c("condition", "tumor", "normal"))
+res_df <- as.data.frame(res)
+res_df$gene <- rownames(res_df)
+res_df$gene_clean <- sub("\\..*$", "", res_df$gene)
+sig_genes <- unique(res_df$gene_clean[!is.na(res_df$padj) & res_df$padj < 0.05])
+bg_genes <- unique(res_df$gene_clean[!is.na(res_df$pvalue)])
+cat("Number of significant DE genes:", length(sig_genes), "\n")
+cat("Number of background genes:", length(bg_genes), "\n")
+if (length(sig_genes) == 0) {
+  stop("No significant DE genes found (padj < 0.05). Cannot run GO ORA.")
+}
+
+gost_res <- gost(
+  query = sig_genes,
+  organism = "hsapiens",
+  ordered_query = FALSE,
+  multi_query = FALSE,
+  significant = TRUE,
+  exclude_iea = FALSE,
+  measure_underrepresentation = FALSE,
+  evcodes = FALSE,
+  user_threshold = 0.05,
+  correction_method = "fdr",
+  domain_scope = "custom",
+  custom_bg = bg_genes,
+  sources = c("GO:BP", "GO:MF", "GO:CC")
+)
+if (is.null(gost_res) || is.null(gost_res$result) || nrow(gost_res$result) == 0) {
+  stop("No enriched GO terms were found.")
+}
+go_table <- gost_res$result
+
+saveRDS(go_table, "~/HW1/raw_data/DESeq2/GO_ORA_all_terms_gprofiler.rds")
+
+go_table_csv <- go_table
+list_cols <- vapply(go_table_csv, is.list, logical(1))
+
+go_table_csv[list_cols] <- lapply(
+  go_table_csv[list_cols],
+  function(col) vapply(col, function(x) paste(x, collapse = ";"), character(1))
+)
+
+write.csv(
+  go_table_csv, "~/HW1/raw_data/DESeq2/GO_ORA_all_terms_gprofiler.csv",
+  row.names = FALSE
+)
+
+top_go <- go_table[order(go_table$p_value), ]
+top_go <- head(top_go, 20)
+
+top_go$term_name <- factor(top_go$term_name, levels = rev(top_go$term_name))
+
+plot7 <- ggplot(top_go, aes(x = -log10 (p_value), y = term_name, color = source, size = intersection_size)) +
+  geom_point() +
+  labs(
+    title = "Top enriched GO terms",
+    x = "-log10(p-value)",
+    y = "GO term",
+    color = "GO domain",
+    size = "DE genes in term"
+  )
+
+ggsave(
+  filename = "~/HW1/raw_data/DESeq2/GO_ORA_top_terms_dotplot.png",
+  plot = plot7,
+  width = 9,
+  height = 7,
+  dpi = 300
+)
